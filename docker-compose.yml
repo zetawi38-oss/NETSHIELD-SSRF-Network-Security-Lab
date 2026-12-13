@@ -1,0 +1,27 @@
+services:
+  netshield:
+    build: .
+    container_name: netshield-app
+    ports:
+      - "5001:5000"
+    depends_on:
+      - internal-api
+    networks:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+  internal-api:
+    build: ./internal-services/internal-api
+    container_name: netshield-internal-api
+    networks:
+      - backend
+    restart: unless-stopped
+
+networks:
+  frontend:
+    driver: bridge
+
+  backend:
+    driver: bridge
+    internal: true

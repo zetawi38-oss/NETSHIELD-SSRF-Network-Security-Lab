@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSRF Network Security Lab</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+        }
+        .layout { display: flex; min-height: 100vh; }
+        aside {
+            width: 245px;
+            background: #111b30;
+            padding: 28px 18px;
+            border-right: 1px solid #26344d;
+        }
+        .brand { font-size: 21px; font-weight: bold; color: #8b9cff; }
+        .subtitle { color: #8996ac; font-size: 12px; margin: 8px 0 35px; }
+        nav a {
+            display: block;
+            padding: 14px;
+            margin: 7px 0;
+            border-radius: 9px;
+            color: #aab7ca;
+            text-decoration: none;
+        }
+        nav a.active, nav a:hover {
+            background: #253354;
+            color: white;
+        }
+        main { flex: 1; padding: 35px; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        h1 { margin: 0; font-size: 28px; }
+        .status { color: #4ade80; font-size: 13px; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+        .card {
+            background: #15223a;
+            border: 1px solid #293b59;
+            padding: 22px;
+            border-radius: 13px;
+        }
+        .card h3 { color: #9baac2; font-size: 14px; }
+        .number { font-size: 29px; font-weight: bold; margin-top: 12px; }
+        .section {
+            background: #15223a;
+            border: 1px solid #293b59;
+            border-radius: 13px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .section h2 { font-size: 18px; margin-top: 0; }
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .module {
+            background: #101b30;
+            border: 1px solid #293b59;
+            padding: 18px;
+            border-radius: 10px;
+        }
+        .module h3 { margin-top: 0; color: #a5b4fc; }
+        .module p { color: #9baac2; font-size: 13px; line-height: 1.6; }
+        .tag {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #263653;
+            color: #a5b4fc;
+            font-size: 11px;
+        }
+        @media(max-width: 850px) {
+            .layout { flex-direction: column; }
+            aside { width: 100%; }
+            .cards { grid-template-columns: 1fr; }
+            .modules { grid-template-columns: 1fr; }
+            main { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside>
+        <div class="brand">NETSHIELD</div>
+        <div class="subtitle">INTERACTIVE NETWORK SECURITY LAB</div>
+        <nav>
+            <a class="active" href="/">Dashboard</a>
+            <a href="#ssrf">SSRF Simulator</a>
+            <a href="#topology">Network Topology</a>
+            <a href="#firewall">Firewall & ACL</a>
+            <a href="#services">Internal Services</a>
+            <a href="#logs">Traffic Logs</a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1>Security Dashboard</h1>
+                <p style="color:#8996ac">Network security laboratory overview</p>
+            </div>
+            <div class="status">● LAB ENVIRONMENT</div>
+        </header>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Lab Status</h3>
+                <div class="number">Ready</div>
+            </div>
+            <div class="card">
+                <h3>Network Zones</h3>
+                <div class="number">--</div>
+            </div>
+            <div class="card">
+                <h3>Blocked Requests</h3>
+                <div class="number">--</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Laboratory Modules</h2>
+            <div class="modules">
+                <div class="module" id="ssrf">
+                    <h3>SSRF Simulator</h3>
+                    <p>Explore Server-Side Request Forgery in an isolated environment.</p>
+                    <span class="tag">Attack Simulation</span>
+                </div>
+                <div class="module" id="topology">
+                    <h3>Network Topology</h3>
+                    <p>Explore the DMZ, internal network and service connections.</p>
+                    <span class="tag">Network Architecture</span>
+                </div>
+                <div class="module" id="firewall">
+                    <h3>Firewall & ACL</h3>
+                    <p>Study traffic filtering and access control policies.</p>
+                    <span class="tag">Network Defense</span>
+                </div>
+                <div class="module" id="services">
+                    <h3>Internal Services</h3>
+                    <p>Monitor isolated internal API and database services.</p>
+                    <span class="tag">Infrastructure</span>
+                </div>
+            </div>
+        </div>
+
+<div class="section" id="simulator">
+    <h2>SSRF Attack Simulator</h2>
+    <p style="color:#8996ac">
+        Test access to the isolated internal API.
+    </p>
+
+    <div class="modules">
+        <div class="module">
+            <h3>Vulnerable Mode</h3>
+            <p>Simulate an SSRF request to the internal service.</p>
+            <button onclick="runTest('vulnerable')">
+                Run Vulnerable Test
+            </button>
+        </div>
+
+        <div class="module">
+            <h3>Protected Mode</h3>
+            <p>Test the application access restriction.</p>
+            <button onclick="runTest('protected')">
+                Run Protected Test
+            </button>
+        </div>
+    </div>
+
+    <div id="test-result" class="module" style="margin-top:18px">
+        Waiting for test...
+    </div>
+</div>        
+<div class="section" id="logs">
+            <h2>Traffic Monitoring</h2>
+            <p style="color:#8996ac">Traffic events will appear here when the lab services are connected.</p>
+        </div>
+    </main>
+</div>
+<script>
+async function runTest(mode) {
+    const result = document.getElementById("test-result");
+    result.textContent = "Running test...";
+
+    try {
+        const response = await fetch("/api/ssrf-test", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({mode: mode})
+        });
+
+        const data = await response.json();
+
+        result.innerHTML = `
+            <h3>${data.status.toUpperCase()}</h3>
+            <p>${data.message}</p>
+            <pre>${data.response
+                ? JSON.stringify(JSON.parse(data.response), null, 2)
+                : ""}</pre>
+        `;
+
+        loadLogs();
+    } catch (error) {
+        result.textContent = "Error: " + error.message;
+    }
+}
+
+async function loadLogs() {
+    const response = await fetch("/api/logs");
+    const logs = await response.json();
+
+    const container = document.getElementById("logs");
+    container.innerHTML = `
+        <h2>Traffic Monitoring</h2>
+        ${logs.map(log => `
+            <div class="module" style="margin-top:10px">
+                <strong>${log.mode}</strong> -
+                ${log.result}
+                <p>${log.time}</p>
+                <p>${log.details}</p>
+            </div>
+        `).join("") || "<p>No traffic events yet.</p>"}
+    `;
+}
+
+loadLogs();
+</script>
+</body>
+</html>
