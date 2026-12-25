@@ -4,7 +4,7 @@ set -euo pipefail
 echo "===== NETSHIELD FIREWALL CONNECTIVITY VERIFICATION ====="
 echo "Testing TCP connectivity from netshield-app -> netshield-internal-api"
 
-docker exec netshield-app python - <<'PY'
+docker exec -i netshield-app python - <<'PY'
 import socket
 
 target = "internal-api"
