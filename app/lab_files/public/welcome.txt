@@ -1,0 +1,10 @@
+Welcome to NETSHIELD Interactive Network Security & Web Vulnerability Lab.
+This is an authorized PUBLIC sample file located inside app/lab_files/public/.
+
+Available authorized sample files:
+- welcome.txt
+- lab_guide.txt
+- network_policy.txt
+
+All lab demonstrations operate strictly inside an isolated sample directory
+and never touch operating system files.

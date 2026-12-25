@@ -1,0 +1,8 @@
+NETSHIELD LFI Lab Guide
+=======================
+1. Try loading an authorized file (e.g., welcome.txt) in Protected Mode -> ALLOWED.
+2. Try a traversal payload (e.g., ../restricted/demo_secrets.txt):
+   - Vulnerable Mode (sandboxed): ALLOWED (demonstrates the LFI weakness safely).
+   - Protected Mode: BLOCKED (canonical path check + strict filename allowlist).
+3. Try encoded payloads (%2e%2e%2f, %252e%252e%252f) and null bytes (%00).
+4. Notice that even Vulnerable Mode blocks host OS paths such as /etc/passwd.

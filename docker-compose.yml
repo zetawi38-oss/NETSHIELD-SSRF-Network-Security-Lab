@@ -4,12 +4,20 @@ services:
     container_name: netshield-app
     ports:
       - "5001:5000"
+    environment:
+      - NETSHIELD_INTERNAL_API=http://internal-api:8000/api/info
+      - NETSHIELD_INTERNAL_HOST=internal-api
     depends_on:
       - internal-api
     networks:
       - frontend
       - backend
     restart: unless-stopped
+    # Optional read-only Docker socket mount enables live container/IP discovery
+    # inside the Topology UI without granting write control over Docker.
+    # Uncomment only on trusted local lab hosts:
+    # volumes:
+    #   - /var/run/docker.sock:/var/run/docker.sock:ro
 
   internal-api:
     build: ./internal-services/internal-api
@@ -17,6 +25,10 @@ services:
     networks:
       - backend
     restart: unless-stopped
+    expose:
+      - "8000"
+      - "8001"
+      - "8002"
 
 networks:
   frontend:
