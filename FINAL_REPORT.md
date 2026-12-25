@@ -45,7 +45,7 @@ Upgrades `network/firewall/apply.sh`, `remove.sh`, and `status.sh` to discover l
 Summarized directly on the public landing page and detailed across [SSRF_DOCUMENTATION.md](SSRF_DOCUMENTATION.md), [LFI_DOCUMENTATION.md](LFI_DOCUMENTATION.md), and [IDS_IPS_DOCUMENTATION.md](IDS_IPS_DOCUMENTATION.md).
 
 ## 11. Testing and Validation
-A 43-test automated `unittest` suite (`tests/`) with a structured runner (`tests/run_all.py`) covers SSRF, LFI, IDS/IPS, network/firewall controls, API validation, and security headers. Because the current Windows build host lacked Python, Docker, and WSL, live execution results are honestly marked **PENDING** in [TEST_RESULTS.md](TEST_RESULTS.md) until executed on a Python/Docker Linux host.
+A 43-test automated `unittest` suite (`tests/`) with a structured runner (`tests/run_all.py`) covers SSRF, LFI, IDS/IPS, network/firewall controls, API validation, and security headers. Executed live inside `netshield-app` on Ubuntu VirtualBox (`Docker 29.1.3`, `Docker Compose 2.40.3`, `2026-12-25`), the suite achieved **`Total: 43 | PASS: 43 | FAIL: 0 | SKIP: 0`** in `0.400s`. Live firewall verification via `sudo bash network/firewall/verify.sh` confirmed dynamic IPs (`172.25.0.3 -> 172.25.0.2`) with **`8000 ALLOWED`, `8001 BLOCKED (errno=11)`, and `8002 ALLOWED`**. Full outputs are recorded in [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## 12. Challenges and Solutions
 - **Baseline simulated SSRF protection:** Replaced hardcoded JSON response with genuine parsed-URL, DNS, pinned-IP, and redirect validation.

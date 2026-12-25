@@ -42,35 +42,20 @@ These checks were actually executed on the current codebase and passed:
 
 ---
 
-## 2. Requires Linux / Docker Execution (Status: PENDING)
+## 2. Live Execution Verification (Ubuntu VirtualBox – `2026-12-25`)
 
-These items **cannot** be executed on the current Windows host and must be run on your Ubuntu VirtualBox VM:
+Verified directly on Ubuntu VirtualBox (`Docker 29.1.3`, `Docker Compose 2.40.3`):
 
-- [ ] **Docker image build & startup:** `docker compose up -d --build` (or `bash start.sh`) builds both `netshield-app` and `netshield-internal-api` without pip/build errors.
-- [ ] **Container health & logs:** Verify both containers are `Up` with no Python tracebacks in `docker compose logs`.
-- [ ] **Automated test suite execution:** `docker exec netshield-app python tests/run_all.py` — verify 43/43 tests (expected: all `PASS`, 0 `FAIL`, 0 `SKIP` inside Docker Compose because `internal-api` resolves).
-- [ ] **SSRF live tests:**
-  - Vulnerable mode reaches `http://internal-api:8000/api/info` (`Internal service reached successfully.`).
-  - Protected mode blocks `http://internal-api:8000/api/info`, `http://127.0.0.1:5000/api/status`, `http://169.254.169.254/latest/meta-data/`, and `file:///etc/passwd`.
-  - Vulnerable mode refuses `file:///etc/passwd` cleanly (`SANDBOX_SAFETY_BLOCK`).
-- [ ] **LFI live tests:**
-  - Vulnerable mode exposes `../restricted/demo_secrets.txt` inside the lab sandbox.
-  - Protected mode allows `welcome.txt` (`200`) and blocks `../restricted/demo_secrets.txt`, `%2e%2e%2frestricted%2fdemo_secrets.txt`, `%252e%252e%252frestricted%252fdemo_secrets.txt`, and `welcome.txt%00.png` (`403`).
-  - Both modes block `/etc/passwd`.
-- [ ] **Docker network segmentation:** Confirm `netshield-internal-api` is attached only to `backend` (`internal: true`) with zero host-published ports.
-- [ ] **Firewall `DOCKER-USER` experiment:**
-  - `sudo bash network/firewall/apply.sh` inserts the rule targeting dynamic container IPs on port `8001`.
-  - `bash network/firewall/verify.sh` confirms TCP `8001` is **BLOCKED** and TCP `8002` is **ALLOWED** (`8000` reachable).
-  - Controlled web UI probes in **Dashboard → Firewall** reproduce `8001 BLOCKED` / `8002 ALLOWED`.
-  - Rollback test (`sudo bash network/firewall/remove.sh`) removes only NETSHIELD rules without disturbing other rules.
-- [ ] **IDS detection & controlled IPS prevention:**
-  - Manual IDS inspection triggers alerts without dropping.
-  - 5-step IPS demo shows Step 1 `ALLOWED` and Step 4 `PREVENTED` (and `ALLOWED` when switched to Detect-Only).
-- [ ] **Network monitoring & optional PCAP:**
-  - Live metadata table populates after running SSRF/LFI/Firewall probes.
-  - Optional: `sudo bash network/monitoring/capture.sh 20 test.pcap` produces a valid Wireshark-readable file.
-- [ ] **Browser & console verification:** Open `http://localhost:5001/` and `http://localhost:5001/dashboard`, click every section and button, confirm zero console/CSP errors and responsive layout.
-- [ ] **Update `TEST_RESULTS.md`:** Record real outputs and screenshots after Ubuntu execution (replacing `PENDING` entries with actual `PASS`/`FAIL` results).
+- [x] **Docker image build & startup:** Both `netshield-app` and `netshield-internal-api` built and started cleanly (after fixing `app/__init__.py` & `CMD ["python", "-m", "app.app"]` in commit `f7969f9`).
+- [x] **Automated test suite execution:** `sudo docker exec netshield-app python tests/run_all.py` → **`Total: 43 | PASS: 43 | FAIL: 0 | SKIP: 0`** in `0.400s` (saved to `/app/tests/last_run.json`).
+- [x] **Dynamic firewall rule insertion (`apply.sh`):** Automatically detected live IPs (`172.25.0.3 -> 172.25.0.2`) and inserted tagged `DROP` rule for TCP `8001` at `DOCKER-USER` line 1 while leaving legacy rule #2 (`172.23.0.3 -> 172.23.0.2:8000`) untouched.
+- [x] **Firewall connectivity verification (`verify.sh` after fix `cc95c28`):**
+  - `TCP 172.25.0.2:8000 -> ALLOWED [expected: REACHABLE]`
+  - `TCP 172.25.0.2:8001 -> BLOCKED (errno=11) [expected: BLOCKED]`
+  - `TCP 172.25.0.2:8002 -> ALLOWED [expected: ALLOWED]`
+- [ ] **Browser UI walkthrough & screenshots (`PENDING`):** Capture screenshots of `http://localhost:5001/` and `http://localhost:5001/dashboard` (including SSRF, LFI, Topology, Firewall, IDS, IPS, Monitoring, and Test Results tabs) and verify zero console/CSP errors.
+- [ ] **Optional rollback verification (`PENDING`):** `sudo bash network/firewall/remove.sh` (removes only `NETSHIELD_BLOCK_PORT_` rule #1).
+- [ ] **Optional Wireshark PCAP capture (`PENDING`):** `sudo bash network/monitoring/capture.sh 20 netshield_lab_capture.pcap`.
 
 ---
 
