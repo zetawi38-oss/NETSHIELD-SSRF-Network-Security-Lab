@@ -5,7 +5,7 @@ services:
     plan: free
     branch: feature/netshield-complete-lab
     healthCheckPath: /healthz
-    dockerCommand: sh -c "gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 4 'app.app:create_app()'"
+    dockerCommand: gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 4 app.app:create_app()
     envVars:
       - key: NETSHIELD_PUBLIC_DEMO
         value: "true"
