@@ -7,6 +7,7 @@ IDS/IPS, Traffic Monitoring, Test Results, and Documentation.
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import sys
@@ -18,7 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from flask import Flask, jsonify, render_template, request  # noqa: E402
+from flask import Flask, Response, jsonify, render_template, request  # noqa: E402
 
 from app.security.docs_data import list_docs, read_doc  # noqa: E402
 from app.security.events import event_store  # noqa: E402
@@ -69,6 +70,30 @@ def create_app() -> Flask:
         template_folder=str(Path(__file__).resolve().parent / "templates"),
         static_folder=str(Path(__file__).resolve().parent / "static"),
     )
+
+    access_user = os.environ.get("NETSHIELD_ACCESS_USER", "").strip()
+    access_password = os.environ.get("NETSHIELD_ACCESS_PASSWORD", "").strip()
+    public_demo = os.environ.get("NETSHIELD_PUBLIC_DEMO", "").strip().lower() in ("1", "true", "yes")
+
+    @app.before_request
+    def enforce_optional_basic_auth():
+        # Enabled only when NETSHIELD_ACCESS_PASSWORD is configured (e.g. cloud deployment).
+        if not access_password or request.path == "/healthz":
+            return None
+        auth = request.authorization
+        user_ok = True if not access_user else (auth is not None and hmac.compare_digest(auth.username or "", access_user))
+        pass_ok = auth is not None and hmac.compare_digest(auth.password or "", access_password)
+        if not (user_ok and pass_ok):
+            return Response(
+                "Authentication required to access NETSHIELD cloud demo.",
+                401,
+                {"WWW-Authenticate": 'Basic realm="NETSHIELD Lab"'},
+            )
+        return None
+
+    @app.route("/healthz")
+    def healthz():
+        return jsonify({"status": "ok"}), 200
 
     @app.after_request
     def apply_security_headers(response):
@@ -214,8 +239,34 @@ def create_app() -> Flask:
             )
             return jsonify(outcome), (200 if outcome["status"] in ("success", "blocked") else 502)
 
-        # Vulnerable isolated mode
-        outcome = execute_ssrf_vulnerable(effective_url)
+        # Vulnerable isolated mode (safely simulated when running as a public cloud demo)
+        if public_demo:
+            is_internal = effective_url.startswith("http://internal-api:8000")
+            outcome = {
+                "status": "blocked" if not is_internal else "success",
+                "mode": "vulnerable",
+                "security_decision": "PUBLIC_DEMO_SAFE_MODE",
+                "code": "PUBLIC_DEMO_ISOLATED",
+                "message": (
+                    "Public Cloud Demo Mode: outbound SSRF execution is disabled on the shared "
+                    "internet host for safety. Run NETSHIELD locally via Docker Compose for live "
+                    "internal-api SSRF requests."
+                ),
+                "target": "Internal API (simulated on cloud host)" if is_internal else effective_url,
+                "http_status": None,
+                "response": (
+                    json.dumps({
+                        "server": "internal-api-01 (simulated)",
+                        "role": "Internal Network Service",
+                        "note": "Public cloud hosts do not expose Docker Compose backend containers.",
+                    })
+                    if is_internal
+                    else None
+                ),
+                "simulated": True,
+            }
+        else:
+            outcome = execute_ssrf_vulnerable(effective_url)
         outcome["ids_inspection"] = ids_result
         event_store.add_event(
             category="ssrf",
