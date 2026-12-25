@@ -1,0 +1,5 @@
+Internal Operations Note (Fictional Lab Data)
+=============================================
+- Scheduled firewall review: verify DOCKER-USER rule order for port 8001 DROP.
+- Internal monitoring service runs on port 8002 (permitted health endpoint).
+- Never deploy Flask development servers directly to public networks.

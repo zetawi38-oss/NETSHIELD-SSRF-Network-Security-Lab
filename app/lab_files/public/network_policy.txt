@@ -1,0 +1,13 @@
+NETSHIELD Lab Network Policy (Educational Reference)
+=====================================================
+Zone 1 - Frontend Network:
+  Exposes netshield-app web dashboard on host port 5001 -> container port 5000.
+
+Zone 2 - Backend Network (internal: true):
+  Hosts netshield-internal-api (ports 8000, 8001, 8002).
+  No direct external publishing to host.
+
+Firewall Policy (DOCKER-USER chain on Linux/Docker host):
+  - netshield-app -> netshield-internal-api:8001  => DROP (BLOCKED)
+  - netshield-app -> netshield-internal-api:8002  => ALLOW
+  - netshield-app -> netshield-internal-api:8000  => Controlled SSRF demo target

@@ -1,7 +1,13 @@
 __pycache__/
 *.py[cod]
 .env
+.env.*
 .venv/
 venv/
 *.log
 .pytest_cache/
+tests/last_run.json
+*.pcap
+*.tmp
+.DS_Store
+Thumbs.db

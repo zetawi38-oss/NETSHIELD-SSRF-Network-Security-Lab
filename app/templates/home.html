@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETSHIELD – Interactive Network Security &amp; Web Vulnerability Lab</title>
+  <link rel="stylesheet" href="/static/css/netshield.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="container site-nav-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">NETSHIELD</span>
+          <span class="brand-sub">Network Security &amp; Web Vulnerability Lab</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#labs">Security Labs</a>
+        <a href="#network-security">Network Security</a>
+        <a href="/dashboard?section=documentation">Documentation</a>
+      </nav>
+
+      <a class="btn btn-primary btn-sm" href="/dashboard">Launch Lab</a>
+    </div>
+  </header>
+
+  <main id="home">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="badge badge-matcha" id="hero-health-badge">● Checking lab status...</span>
+          </div>
+          <h1>Understand. <span>Simulate.</span> Defend.</h1>
+          <p class="hero-subtitle">An Interactive Cybersecurity Lab for Exploring Web Vulnerabilities and Network Security.</p>
+          <p class="hero-desc">
+            NETSHIELD combines isolated Server-Side Request Forgery (SSRF) and Local File Inclusion (LFI) experiments with Docker network segmentation, iptables firewall controls, signature-based IDS alerting, controlled IPS prevention, and connection monitoring.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/dashboard">Launch Interactive Lab</a>
+            <a class="btn btn-secondary" href="/dashboard?section=topology">Explore Network Security</a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-val">6 Labs</div>
+              <div class="hero-stat-lbl">Web &amp; Network Modules</div>
+            </div>
+            <div>
+              <div class="hero-stat-val">2 Zones</div>
+              <div class="hero-stat-lbl">Frontend &amp; Internal Backend</div>
+            </div>
+            <div>
+              <div class="hero-stat-val">Real Checks</div>
+              <div class="hero-stat-lbl">DNS, Pinned IP &amp; Path Controls</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topology-card">
+          <div class="topology-card-head">
+            <strong style="font-size:13.5px;">Lab Architecture Preview</strong>
+            <span class="badge badge-neutral" id="hero-source-badge">Compose Topology</span>
+          </div>
+          <svg class="topology-svg" viewBox="0 0 460 300" role="img" aria-label="NETSHIELD Docker Network Topology Diagram">
+            <!-- Frontend Zone -->
+            <rect x="14" y="16" width="432" height="104" rx="10" fill="#0F1A33" stroke="#253657" stroke-dasharray="5 4"/>
+            <text x="26" y="36" fill="#A8B3C9" font-size="11" font-weight="600">ZONE 1 · FRONTEND BRIDGE (Published Port 5001)</text>
+
+            <rect x="28" y="52" width="128" height="52" rx="8" fill="#15223C" stroke="#324872"/>
+            <text x="92" y="74" text-anchor="middle" fill="#F4F6FC" font-size="12" font-weight="700">Browser Client</text>
+            <text x="92" y="91" text-anchor="middle" fill="#A8B3C9" font-size="10">HTTP :5001</text>
+
+            <line x1="156" y1="78" x2="228" y2="78" stroke="#A3C98B" stroke-width="2"/>
+            <polygon points="228,74 236,78 228,82" fill="#A3C98B"/>
+            <text x="195" y="70" text-anchor="middle" fill="#A3C98B" font-size="10" font-weight="600">ALLOW</text>
+
+            <rect x="236" y="48" width="192" height="60" rx="8" fill="#15223C" stroke="#E879A8" stroke-width="1.5"/>
+            <text x="332" y="71" text-anchor="middle" fill="#F4F6FC" font-size="12.5" font-weight="700">netshield-app</text>
+            <text x="332" y="88" text-anchor="middle" fill="#A8B3C9" font-size="10">Flask · SSRF/LFI · IDS/IPS</text>
+            <text x="332" y="101" text-anchor="middle" fill="#E879A8" font-size="9.5" id="svg-app-ip">IP: dynamic</text>
+
+            <!-- Boundary -->
+            <line x1="332" y1="108" x2="332" y2="146" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="220" y="128" width="224" height="22" rx="11" fill="#101B35" stroke="#F59E0B"/>
+            <text x="332" y="143" text-anchor="middle" fill="#FCD34D" font-size="10" font-weight="600">iptables DOCKER-USER Policy Layer</text>
+
+            <!-- Backend Zone -->
+            <rect x="14" y="162" width="432" height="122" rx="10" fill="#0F1A33" stroke="#253657" stroke-dasharray="5 4"/>
+            <text x="26" y="182" fill="#A8B3C9" font-size="11" font-weight="600">ZONE 2 · BACKEND NETWORK (internal: true — Isolated)</text>
+
+            <rect x="28" y="200" width="132" height="68" rx="8" fill="#15223C" stroke="#324872"/>
+            <text x="94" y="220" text-anchor="middle" fill="#F4F6FC" font-size="11.5" font-weight="700">Port Policy</text>
+            <text x="94" y="237" text-anchor="middle" fill="#A3C98B" font-size="10">:8002 → ALLOWED</text>
+            <text x="94" y="252" text-anchor="middle" fill="#FCA5A5" font-size="10">:8001 → BLOCKED</text>
+
+            <line x1="160" y1="234" x2="212" y2="234" stroke="#A8B3C9" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+            <rect x="212" y="196" width="216" height="74" rx="8" fill="#15223C" stroke="#A3C98B" stroke-width="1.5"/>
+            <text x="320" y="218" text-anchor="middle" fill="#F4F6FC" font-size="12.5" font-weight="700">netshield-internal-api</text>
+            <text x="320" y="235" text-anchor="middle" fill="#A8B3C9" font-size="10">:8000 API · :8001 Restricted · :8002 OK</text>
+            <text x="320" y="252" text-anchor="middle" fill="#A3C98B" font-size="9.5" id="svg-api-ip">IP: dynamic</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- About / Project Overview -->
+    <section class="section-band" id="about">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">Project Overview</div>
+          <h2>Built for Hands-On Defense &amp; Clear Comparison</h2>
+          <p>
+            NETSHIELD demonstrates why web vulnerabilities such as SSRF and LFI become critical inside flat networks—and how defense-in-depth combines application validation, container segmentation, firewall rules, detection, and prevention.
+          </p>
+        </div>
+        <div class="grid-3">
+          <div class="feature-card">
+            <span class="badge badge-pink">Educational Clarity</span>
+            <h3>Real vs. Simulated Labeling</h3>
+            <p>Every module clearly flags whether a result comes from live HTTP/socket execution, Docker inspection, sandboxed sample files, or a controlled policy simulation.</p>
+          </div>
+          <div class="feature-card">
+            <span class="badge badge-matcha">Defense in Depth</span>
+            <h3>Application + Network Layers</h3>
+            <p>Pair strict URL allowlisting, DNS rebinding protection, and canonical path validation with Docker bridge isolation and <code>DOCKER-USER</code> firewall rules.</p>
+          </div>
+          <div class="feature-card">
+            <span class="badge badge-neutral">Safe by Design</span>
+            <h3>Isolated Lab Boundaries</h3>
+            <p>Host OS files and arbitrary shell/<code>iptables</code> execution are never exposed through the web interface. All attacks stay strictly inside the lab environment.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Labs -->
+    <section class="section-band" id="labs">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">Interactive Modules</div>
+          <h2>Six Integrated Security Labs</h2>
+          <p>Each card opens its live interactive workbench inside the NETSHIELD dashboard.</p>
+        </div>
+        <div class="grid-3">
+          <a class="feature-card" href="/dashboard?section=ssrf">
+            <span class="badge badge-pink">Web Vulnerability</span>
+            <h3>SSRF Lab</h3>
+            <p>Send controlled server-side requests to the internal API in Vulnerable Mode, then test DNS, IP-range, scheme, allowlist, redirect, and rebinding defenses in Protected Mode.</p>
+            <span class="feature-link">Open SSRF Lab →</span>
+          </a>
+          <a class="feature-card" href="/dashboard?section=lfi">
+            <span class="badge badge-pink">Web Vulnerability</span>
+            <h3>LFI Lab</h3>
+            <p>Explore path traversal, double URL encoding, and null-byte payloads against harmless sandboxed files—and verify strict canonical base-directory enforcement.</p>
+            <span class="feature-link">Open LFI Lab →</span>
+          </a>
+          <a class="feature-card" href="/dashboard?section=firewall">
+            <span class="badge badge-warning">Network Defense</span>
+            <h3>Firewall Lab</h3>
+            <p>Review <code>DOCKER-USER</code> rules and run controlled TCP probes for ports <code>8000</code>, <code>8001</code> (expected BLOCKED), and <code>8002</code> (expected ALLOWED).</p>
+            <span class="feature-link">Open Firewall Lab →</span>
+          </a>
+          <a class="feature-card" href="/dashboard?section=ids">
+            <span class="badge badge-warning">Detection</span>
+            <h3>IDS Lab</h3>
+            <p>Inspect real lab requests and probes against documented signatures for SSRF, LFI, restricted port 8001 access, repeated attempts, and port-scan patterns.</p>
+            <span class="feature-link">Open IDS Alerts →</span>
+          </a>
+          <a class="feature-card" href="/dashboard?section=ips">
+            <span class="badge badge-matcha">Prevention</span>
+            <h3>IPS Lab</h3>
+            <p>Compare alert-only IDS detection against active controlled application-layer prevention through a step-by-step 5-stage demonstration.</p>
+            <span class="feature-link">Open IPS Engine →</span>
+          </a>
+          <a class="feature-card" href="/dashboard?section=monitoring">
+            <span class="badge badge-neutral">Visibility</span>
+            <h3>Network Traffic Analysis</h3>
+            <p>Monitor live connection metadata, suspicious request markers, and export Wireshark-ready PCAP captures on Linux hosts via <code>tcpdump</code>.</p>
+            <span class="feature-link">Open Monitoring →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Network Security Overview -->
+    <section class="section-band" id="network-security">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">Network Security</div>
+          <h2>Layered Isolation &amp; Traffic Control</h2>
+          <p>How NETSHIELD separates exposed services from internal lab infrastructure.</p>
+        </div>
+        <div class="grid-4">
+          <div class="feature-card">
+            <h3>Network Segmentation</h3>
+            <p>Dual Docker bridge networks isolate <code>netshield-internal-api</code> on an <code>internal: true</code> backend with zero published host ports.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Firewall Filtering</h3>
+            <p>Dynamic <code>iptables DOCKER-USER</code> scripts drop TCP port <code>8001</code> between containers while preserving access on port <code>8002</code>.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Intrusion Detection</h3>
+            <p>Signature and behavioral rules continuously alert on suspicious destinations, traversal strings, and multi-port probes.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Intrusion Prevention</h3>
+            <p>Clearly labeled application-layer IPS policy toggles demonstrate active request blocking versus alert-only monitoring.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vulnerable vs Protected Comparison -->
+    <section class="section-band">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">Security Comparison</div>
+          <h2>Vulnerable vs. Protected Behavior</h2>
+          <p>Side-by-side view of each weakness, applied defense, and verification path.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Vulnerable Behavior</th>
+                <th>Security Weakness</th>
+                <th>Applied Protection</th>
+                <th>Expected Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SSRF → Internal API</strong></td>
+                <td>Server requests <code>http://internal-api:8000/api/info</code> and returns body</td>
+                <td>Missing allowlist, DNS/IP checks, and redirect validation</td>
+                <td>Strict allowlist, DNS check, RFC1918/loopback block, pinned IP socket</td>
+                <td><span class="badge badge-matcha">BLOCKED in Protected</span></td>
+              </tr>
+              <tr>
+                <td><strong>SSRF → Cloud Metadata / Scheme</strong></td>
+                <td>Unvalidated HTTP target forwarded (<code>file://</code> disabled for safety)</td>
+                <td>Allows metadata IPs (<code>169.254.169.254</code>) or non-HTTP schemes</td>
+                <td>Scheme allowlist (<code>http/https</code>) &amp; metadata/link-local block</td>
+                <td><span class="badge badge-matcha">BLOCKED</span></td>
+              </tr>
+              <tr>
+                <td><strong>LFI → Path Traversal</strong></td>
+                <td>Reads <code>../restricted/demo_secrets.txt</code> inside lab sandbox</td>
+                <td>No filename allowlist or canonical directory boundary check</td>
+                <td>Multi-pass URL decode, allowlist, <code>realpath</code> check inside <code>public/</code></td>
+                <td><span class="badge badge-matcha">403 BLOCKED</span></td>
+              </tr>
+              <tr>
+                <td><strong>Firewall → Port 8001 vs 8002</strong></td>
+                <td>Flat internal reachability without host filtering</td>
+                <td>Unrestricted east-west container port access</td>
+                <td><code>iptables DOCKER-USER</code> rule dropping TCP <code>8001</code></td>
+                <td><span class="badge badge-warning">8001 DROP / 8002 ALLOW</span></td>
+              </tr>
+              <tr>
+                <td><strong>IDS vs IPS</strong></td>
+                <td>Suspicious probes generate no visibility or blocking</td>
+                <td>Lack of monitoring and active policy enforcement</td>
+                <td>Rule-based IDS alerts + controlled app-layer IPS toggle</td>
+                <td><span class="badge badge-matcha">ALERT / PREVENTED</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technologies -->
+    <section class="section-band" style="border-bottom:none;">
+      <div class="container">
+        <div class="section-heading">
+          <div class="kicker">Stack</div>
+          <h2>Technologies Implemented</h2>
+          <p>Only technologies genuinely used in the NETSHIELD codebase and Docker deployment.</p>
+        </div>
+        <div class="tech-grid">
+          <div class="tech-chip">Python <span>3.12</span></div>
+          <div class="tech-chip">Flask <span>3.1.1</span></div>
+          <div class="tech-chip">Requests <span>2.32.4</span></div>
+          <div class="tech-chip">Docker &amp; Compose <span>Bridge Isolation</span></div>
+          <div class="tech-chip">Linux &amp; iptables <span>DOCKER-USER</span></div>
+          <div class="tech-chip">tcpdump <span>PCAP Capture Script</span></div>
+          <div class="tech-chip">pytest <span>Automated Test Suite</span></div>
+          <div class="tech-chip">HTML / CSS / JS <span>No Inline Scripts (CSP)</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-lockup" style="margin-bottom:10px;">
+            <span class="brand-name">NETSHIELD</span>
+          </div>
+          <p class="muted" style="margin:0; max-width:300px;">
+            Interactive Network Security &amp; Web Vulnerability Lab covering SSRF, LFI, Docker segmentation, iptables filtering, IDS alerting, and controlled IPS prevention.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Main Sections</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard">Security Dashboard</a></li>
+            <li><a href="/dashboard?section=topology">Network Topology</a></li>
+            <li><a href="/dashboard?section=tests">Automated Tests</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Security Labs</h4>
+          <ul>
+            <li><a href="/dashboard?section=ssrf">SSRF Lab</a></li>
+            <li><a href="/dashboard?section=lfi">LFI Lab</a></li>
+            <li><a href="/dashboard?section=firewall">Firewall Lab</a></li>
+            <li><a href="/dashboard?section=ids">IDS &amp; IPS</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="/dashboard?section=documentation">README &amp; Audit</a></li>
+            <li><a href="/dashboard?section=documentation">Architecture Guide</a></li>
+            <li><a href="/dashboard?section=documentation">Test Results</a></li>
+            <li><a href="/dashboard?section=documentation">Final Report</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>NETSHIELD Educational Cybersecurity Lab — Isolated Local Deployment</span>
+        <span>All attack demonstrations run strictly inside controlled lab boundaries.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/home.js"></script>
+</body>
+</html>

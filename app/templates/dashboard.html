@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETSHIELD Dashboard – Network Security Center</title>
+  <link rel="stylesheet" href="/static/css/netshield.css">
+</head>
+<body data-initial-section="{{ initial_section }}">
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Dashboard Navigation">
+      <div class="sidebar-brand">
+        <a class="brand-lockup" href="/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </span>
+          <span>
+            <span class="brand-name" style="font-size:15px;">NETSHIELD</span>
+            <span class="brand-sub">Security Center</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="sidebar-group-label">Core</div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-btn active" data-section="overview">Overview</button>
+      </nav>
+
+      <div class="sidebar-group-label">Web Security Labs</div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-btn" data-section="ssrf">SSRF Lab</button>
+        <button class="sidebar-btn" data-section="lfi">LFI Lab</button>
+      </nav>
+
+      <div class="sidebar-group-label">Network Security</div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-btn" data-section="topology">Network Topology</button>
+        <button class="sidebar-btn" data-section="firewall">Firewall</button>
+        <button class="sidebar-btn" data-section="ids">IDS Alerts</button>
+        <button class="sidebar-btn" data-section="ips">IPS Prevention</button>
+        <button class="sidebar-btn" data-section="monitoring">Traffic Monitoring</button>
+      </nav>
+
+      <div class="sidebar-group-label">Verification</div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-btn" data-section="tests">Test Results</button>
+        <button class="sidebar-btn" data-section="documentation">Documentation</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn btn-secondary btn-sm" href="/" style="width:100%;">← Public Home</a>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div class="dash-main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="topbar-heading">Network Security Overview</h1>
+          <p id="topbar-sub">Live status, metrics, and recent security events</p>
+        </div>
+        <div class="topbar-right">
+          <span class="badge badge-matcha" id="top-app-status">App: Online</span>
+          <span class="badge badge-neutral" id="top-api-status">Internal API: Checking</span>
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-global">Refresh</button>
+        </div>
+      </header>
+
+      <main class="dash-content">
+        <!-- OVERVIEW -->
+        <section class="view-panel active" id="view-overview">
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Allowed Events</div>
+              <div class="kpi-value" id="kpi-allowed" style="color:var(--matcha);">0</div>
+              <div class="kpi-sub">Permitted requests &amp; probes</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Blocked / Prevented</div>
+              <div class="kpi-value" id="kpi-blocked" style="color:var(--pink);">0</div>
+              <div class="kpi-sub">Policy &amp; IPS blocks</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">IDS Alerts</div>
+              <div class="kpi-value" id="kpi-ids" style="color:var(--warning);">0</div>
+              <div class="kpi-sub">Warning &amp; high-severity alerts</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">IPS Mode</div>
+              <div class="kpi-value" id="kpi-ips" style="font-size:20px;">--</div>
+              <div class="kpi-sub" id="kpi-ips-sub">App-layer policy engine</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel-card">
+              <h2>Quick Lab Actions</h2>
+              <p class="muted">Jump directly into hands-on SSRF, LFI, and network defense checks.</p>
+              <div class="chip-row" style="margin-top:16px;">
+                <button class="btn btn-primary btn-sm" data-nav="ssrf">Open SSRF Lab</button>
+                <button class="btn btn-secondary btn-sm" data-nav="lfi">Open LFI Lab</button>
+                <button class="btn btn-secondary btn-sm" data-nav="firewall">Test Firewall Ports</button>
+                <button class="btn btn-secondary btn-sm" data-nav="ips">Run IPS 5-Step Demo</button>
+              </div>
+              <div class="notice notice-safe" style="margin-top:16px; margin-bottom:0;">
+                <strong>Data Source:</strong> <span id="overview-source">Checking...</span>. Zero fabricated metrics are displayed—all counters reflect actual events recorded in this session.
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h2>Internal Port Snapshot</h2>
+              <p class="muted">Live TCP probes from <code>netshield-app</code> to <code>internal-api</code>.</p>
+              <div id="overview-ports" style="margin-top:12px;">Loading...</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2>Recent Security Events</h2>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Category</th>
+                    <th>Mode</th>
+                    <th>Result</th>
+                    <th>Destination</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-events-body">
+                  <tr><td colspan="6" class="muted">No events recorded yet. Run a lab test to populate live telemetry.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SSRF LAB -->
+        <section class="view-panel" id="view-ssrf">
+          <div class="notice notice-pink">
+            <strong>Real Protection Engine:</strong> Protected mode performs genuine URL parsing, scheme filtering (<code>http/https</code>), credential rejection, port allowlisting (<code>80/443</code>), hostname allowlisting, DNS resolution validation, RFC1918/loopback/metadata/CGNAT blocking, pinned-IP connections (DNS rebinding defense), and manual redirect revalidation.
+          </div>
+
+          <div class="panel-card">
+            <h2>SSRF Attack Simulator &amp; Defense Tester</h2>
+            <p class="muted">Compare an unvalidated server-side request against NETSHIELD's hardened SSRF validator.</p>
+
+            <div class="grid-2" style="margin-top:14px;">
+              <div class="field">
+                <label for="ssrf-url">Destination URL</label>
+                <input class="input" id="ssrf-url" type="text" value="http://internal-api:8000/api/info" placeholder="http://internal-api:8000/api/info">
+              </div>
+              <div class="field">
+                <label for="ssrf-policy">Protected Mode Policy</label>
+                <select class="select" id="ssrf-policy">
+                  <option value="allowlist">Strict Allowlist + DNS/IP Checks (Recommended)</option>
+                  <option value="block_internal_only">Block Private/Loopback/Reserved IPs Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ssrf-allowlist">Authorized Host Allowlist (comma-separated, Protected Mode)</label>
+              <input class="input" id="ssrf-allowlist" type="text" value="example.com, www.example.com">
+            </div>
+
+            <div class="muted" style="font-size:12px;">Quick test payloads:</div>
+            <div class="chip-row" id="ssrf-presets"></div>
+
+            <div class="hero-actions">
+              <button class="btn btn-danger" id="btn-ssrf-vuln">Run Vulnerable Test</button>
+              <button class="btn btn-safe" id="btn-ssrf-prot">Run Protected Test</button>
+            </div>
+
+            <div id="ssrf-result" class="result-box" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- LFI LAB -->
+        <section class="view-panel" id="view-lfi">
+          <div class="notice notice-safe">
+            <strong>Safety Sandbox:</strong> Even Vulnerable Mode is strictly contained inside <code>app/lab_files/</code> so host operating system files (like <code>/etc/passwd</code>) can never be exposed. Try <code>../restricted/demo_secrets.txt</code> to safely demonstrate unauthorized file exposure.
+          </div>
+
+          <div class="panel-card">
+            <h2>Local File Inclusion (LFI) Lab</h2>
+            <p class="muted">Compare missing path validation against fixed base-directory resolution and strict filename allowlisting.</p>
+
+            <div class="field" style="margin-top:14px;">
+              <label for="lfi-file">Requested Filename / Payload</label>
+              <input class="input" id="lfi-file" type="text" value="welcome.txt" placeholder="e.g. ../restricted/demo_secrets.txt">
+            </div>
+
+            <div class="muted" style="font-size:12px;">Sample payloads:</div>
+            <div class="chip-row" id="lfi-presets"></div>
+
+            <div class="hero-actions">
+              <button class="btn btn-danger" id="btn-lfi-vuln">Read in Vulnerable Mode</button>
+              <button class="btn btn-safe" id="btn-lfi-prot">Read in Protected Mode</button>
+            </div>
+
+            <div id="lfi-result" class="result-box" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- NETWORK TOPOLOGY -->
+        <section class="view-panel" id="view-topology">
+          <div class="notice" id="topo-honesty-note">Inspecting network topology...</div>
+
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <h2>Interactive Network Topology &amp; Segmentation</h2>
+                <p class="muted">Frontend bridge exposes the dashboard; backend bridge (<code>internal: true</code>) isolates internal services.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-refresh-topo">Refresh Topology</button>
+            </div>
+            <div id="topo-visual" style="margin-top:16px;"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel-card">
+              <h3>Containers</h3>
+              <div class="table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead><tr><th>Name</th><th>State</th><th>Networks &amp; IPs</th><th>Source</th></tr></thead>
+                  <tbody id="topo-containers-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel-card">
+              <h3>Docker Networks</h3>
+              <div class="table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead><tr><th>Network</th><th>Driver</th><th>Internal</th><th>Subnet / Gateway</th></tr></thead>
+                  <tbody id="topo-networks-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FIREWALL -->
+        <section class="view-panel" id="view-firewall">
+          <div class="notice">
+            <strong>Controlled Interface:</strong> For security, the web dashboard never executes arbitrary shell commands or modifies host <code>iptables</code> rules. Probes are restricted to internal ports <code>8000</code>, <code>8001</code>, and <code>8002</code>.
+          </div>
+
+          <div class="panel-card">
+            <h2>Controlled Port Connectivity Tester</h2>
+            <p class="muted">Revalidate the historical experiment: Port <strong>8001</strong> BLOCKED vs. Port <strong>8002</strong> ALLOWED.</p>
+            <div class="chip-row" style="margin-top:14px;">
+              <button class="btn btn-secondary btn-sm" data-fw-port="8000">Probe Port 8000 (Internal API)</button>
+              <button class="btn btn-danger btn-sm" data-fw-port="8001">Probe Port 8001 (Expected BLOCKED)</button>
+              <button class="btn btn-safe btn-sm" data-fw-port="8002">Probe Port 8002 (Expected ALLOWED)</button>
+            </div>
+            <div id="fw-test-result" class="result-box" style="display:none;"></div>
+          </div>
+
+          <div class="panel-card">
+            <h2>Documented Firewall Rules (DOCKER-USER)</h2>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>Chain</th><th>Source</th><th>Destination</th><th>Port / Proto</th><th>Decision</th><th>Reason</th></tr>
+                </thead>
+                <tbody id="fw-rules-body"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:16px;">
+              <h3>Host Management Commands (Linux / Docker Host)</h3>
+              <code class="code-cmd">sudo bash network/firewall/apply.sh</code>
+              <code class="code-cmd">sudo bash network/firewall/status.sh</code>
+              <code class="code-cmd">bash network/firewall/verify.sh</code>
+              <code class="code-cmd">sudo bash network/firewall/remove.sh</code>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2>Recent Firewall Probe Logs</h2>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Time</th><th>Source</th><th>Destination</th><th>Port</th><th>Decision</th><th>Details</th></tr></thead>
+                <tbody id="fw-logs-body"><tr><td colspan="6" class="muted">No firewall probes recorded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- IDS -->
+        <section class="view-panel" id="view-ids">
+          <div class="notice">
+            <strong>IDS Scope:</strong> This lightweight detection engine inspects real lab requests and alerts on suspicious patterns. <strong>It does not block traffic</strong>—see the IPS Prevention view for active policy enforcement.
+          </div>
+
+          <div class="panel-card">
+            <h2>Manual Traffic Inspector (IDS Signature Test)</h2>
+            <p class="muted">Submit a destination URL, payload, or port to test live signature &amp; behavioral rules.</p>
+            <div class="grid-3" style="margin-top:12px;">
+              <div class="field">
+                <label for="ids-dest">Destination</label>
+                <input class="input" id="ids-dest" type="text" value="http://internal-api:8001/secret">
+              </div>
+              <div class="field">
+                <label for="ids-payload">Payload</label>
+                <input class="input" id="ids-payload" type="text" value="../restricted/demo_secrets.txt">
+              </div>
+              <div class="field">
+                <label for="ids-port">Port (optional)</label>
+                <input class="input" id="ids-port" type="number" value="8001">
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-ids-inspect">Inspect with IDS</button>
+            <div id="ids-inspect-result" class="result-box" style="display:none;"></div>
+          </div>
+
+          <div class="panel-card">
+            <h2>Detection Rules</h2>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead><tr><th>Rule ID</th><th>Name</th><th>Severity</th><th>Category</th><th>Description</th></tr></thead>
+                <tbody id="ids-rules-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2>IDS Alert Log (<span id="ids-total-count">0</span>)</h2>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead><tr><th>Time</th><th>Severity</th><th>Source IP</th><th>Destination</th><th>Explanation</th></tr></thead>
+                <tbody id="ids-alerts-body"><tr><td colspan="5" class="muted">No IDS alerts yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- IPS -->
+        <section class="view-panel" id="view-ips">
+          <div class="notice notice-pink">
+            <strong>Honesty Label:</strong> NETSHIELD implements a <strong>controlled application-layer IPS policy engine</strong> (not inline kernel Suricata IPS). It demonstrates the operational difference between alert-only IDS and active prevention.
+          </div>
+
+          <div class="panel-card">
+            <div class="toggle-row">
+              <div>
+                <h2 style="margin:0;">Controlled IPS Enforcement Mode</h2>
+                <p class="muted" style="margin:4px 0 0;">Toggle between Active Prevention (blocks matched rules) and Detect-Only mode.</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="badge badge-matcha" id="ips-mode-badge">Active Prevention</span>
+                <button class="btn btn-secondary btn-sm" id="btn-ips-toggle">Switch Mode</button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" id="btn-ips-demo">Run 5-Step IDS vs. IPS Demonstration</button>
+            <div id="ips-demo-output" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="panel-card">
+            <h2>IPS Action Log (<span id="ips-total-count">0</span>)</h2>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead><tr><th>Time</th><th>Source IP</th><th>Destination</th><th>Action</th><th>Details</th></tr></thead>
+                <tbody id="ips-actions-body"><tr><td colspan="5" class="muted">No IPS prevention actions recorded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRAFFIC MONITORING -->
+        <section class="view-panel" id="view-monitoring">
+          <div class="notice" id="mon-honesty-note">
+            Connection metadata view only. For full packet capture compatible with Wireshark, run the PCAP script on the Linux/Docker host.
+          </div>
+
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h2>Network Traffic Monitoring</h2>
+                <p class="muted">Live application &amp; TCP probe connection metadata captured during this session.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-refresh-mon">Refresh Traffic</button>
+            </div>
+
+            <code class="code-cmd" style="margin:14px 0;">sudo bash network/monitoring/capture.sh 30 netshield_lab_capture.pcap</code>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Time</th><th>Protocol</th><th>Source</th><th>Destination</th><th>Port</th><th>State</th><th>Suspicious</th><th>Note</th></tr></thead>
+                <tbody id="mon-body"><tr><td colspan="8" class="muted">No traffic records yet. Run SSRF, LFI, or firewall tests to capture metadata.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEST RESULTS -->
+        <section class="view-panel" id="view-tests">
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <h2>Automated Test Suite Results</h2>
+                <p class="muted">Displays genuine results from <code>tests/last_run.json</code> generated by <code>python tests/run_all.py</code>.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-refresh-tests">Reload Report</button>
+            </div>
+            <div id="tests-summary" style="margin-top:14px;"></div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead><tr><th>Suite</th><th>Test Name</th><th>Status</th><th>Details</th></tr></thead>
+                <tbody id="tests-body"><tr><td colspan="4" class="muted">Loading test report...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- DOCUMENTATION -->
+        <section class="view-panel" id="view-documentation">
+          <div class="panel-card">
+            <h2>Project Documentation Library</h2>
+            <p class="muted">Served safely from allowlisted repository markdown files.</p>
+            <div class="doc-layout" style="margin-top:16px;">
+              <div class="doc-list" id="doc-list"></div>
+              <div class="doc-content" id="doc-content">Select a document to view its contents.</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
