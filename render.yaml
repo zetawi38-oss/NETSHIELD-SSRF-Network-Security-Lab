@@ -9,7 +9,3 @@ services:
     envVars:
       - key: NETSHIELD_PUBLIC_DEMO
         value: "true"
-      - key: NETSHIELD_ACCESS_USER
-        value: admin
-      - key: NETSHIELD_ACCESS_PASSWORD
-        generateValue: true
